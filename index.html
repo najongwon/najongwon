@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>전기기사 매일 CBT 누적 학습관</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-sub: #475569;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --ok: #15803d;
+    --ok-soft: #f0fdf4;
+    --bad: #b91c1c;
+    --bad-soft: #fef2f2;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-sub: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --ok: #4ade80;
+      --ok-soft: #052e16;
+      --bad: #f87171;
+      --bad-soft: #450a0a;
+      --warn: #fbbf24;
+      --warn-soft: #451a03;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+  }
+  .topbar-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-badge {
+    background: var(--accent); color: #fff;
+    font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 6px; flex-shrink: 0;
+  }
+  .brand-title { font-weight: 700; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stats-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-family: var(--font-mono); font-size: 12px;
+  }
+  .pill {
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 4px 9px; border-radius: 999px; color: var(--text-sub);
+  }
+  .pill strong { color: var(--text); }
+  .pill.timer { color: var(--accent); border-color: var(--accent); font-weight: 700; }
+
+  .set-bar {
+    max-width: 1280px; margin: 10px auto 0; padding: 0 16px;
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  }
+  .set-select {
+    flex: 1; min-width: 240px; max-width: 500px;
+    border: 1.5px solid var(--accent); background: var(--surface); color: var(--text);
+    border-radius: 10px; padding: 8px 12px; font-size: 13.5px; font-weight: 700;
+    font-family: inherit;
+  }
+  .schedule-hint { font-size: 12px; color: var(--text-sub); }
+
+  .controls {
+    max-width: 1280px; margin: 10px auto 0; padding: 0 16px;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  }
+  .seg {
+    display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap;
+  }
+  .seg button {
+    border: 0; background: transparent; color: var(--text-sub);
+    padding: 6px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .seg button.active { background: var(--accent); color: #fff; }
+  .action-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .btn-sm {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .btn-sm.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-sm.danger { color: var(--bad); }
+
+  .part-tabs {
+    max-width: 1280px; margin: 8px auto 0; padding: 0 16px;
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  }
+  .part-tabs::-webkit-scrollbar { display: none; }
+  .part-tab {
+    flex-shrink: 0; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-sub); padding: 5px 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .part-tab.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+
+  .layout {
+    max-width: 1280px; margin: 14px auto 0; padding: 0 16px;
+    display: grid; grid-template-columns: 1fr; gap: 16px;
+  }
+  /* Tablet & PC Optimization (>= 760px) */
+  @media (min-width: 760px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 310px; align-items: start; }
+    .omr-panel { position: sticky; top: 68px; max-height: calc(100vh - 84px); overflow-y: auto; }
+  }
+  @media (min-width: 1080px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; }
+  }
+
+  .q-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 22px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .q-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .q-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .q-num { font-family: var(--font-mono); font-weight: 800; font-size: 16px; color: var(--accent); }
+  .q-tag {
+    font-size: 11.5px; padding: 2px 8px; border-radius: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-sub);
+  }
+  .bm-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-sub);
+    border-radius: 8px; padding: 5px 10px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .bm-btn.on { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); font-weight: 700; }
+
+  .q-stem {
+    font-size: 16.5px; line-height: 1.85; font-weight: 600;
+    margin-bottom: 18px; word-break: keep-all;
+  }
+  @media (min-width: 760px) {
+    .q-stem { font-size: 17.5px; line-height: 1.9; }
+  }
+  .opts { display: flex; flex-direction: column; gap: 9px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; text-align: left; padding: 12px 15px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    background: var(--surface); color: var(--text);
+    font-size: 15px; line-height: 1.65; cursor: pointer; font-family: inherit;
+  }
+  .opt:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .opt-idx {
+    font-family: var(--font-mono); font-weight: 700; font-size: 13px;
+    width: 24px; height: 24px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .opt.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .opt.selected .opt-idx { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .opt.correct { border-color: var(--ok); background: var(--ok-soft); }
+  .opt.correct .opt-idx { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .opt.wrong .opt-idx { background: var(--bad); color: #fff; border-color: var(--bad); }
+
+  .exp-box {
+    margin-top: 16px; padding: 14px 16px; border-radius: 10px;
+    background: var(--surface-2); border-left: 4px solid var(--accent);
+    font-size: 14.5px; line-height: 1.95;
+  }
+  .exp-title { font-weight: 700; margin-bottom: 6px; font-size: 14.5px; }
+  .exp-box.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+  .exp-box.bad { border-left-color: var(--bad); background: var(--bad-soft); }
+
+  /* Stacked Fraction Math Styling */
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    line-height: 1.15;
+    font-size: 0.9em;
+  }
+  .frac .num {
+    border-bottom: 1.4px solid currentColor;
+    padding: 0 4px 2px;
+    text-align: center;
+  }
+  .frac .den {
+    padding: 2px 4px 0;
+    text-align: center;
+  }
+
+  .nav-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .nav-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .nav-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .kbd-hint { font-size: 12px; color: var(--text-sub); display: none; }
+  @media (min-width: 760px) { .kbd-hint { display: inline; } }
+
+  .omr-panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px;
+  }
+  .omr-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+    font-size: 13px; font-weight: 700;
+  }
+  .omr-grid {
+    display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px;
+  }
+  .omr-cell {
+    aspect-ratio: 1 / 1; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface-2); color: var(--text-sub);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0; position: relative;
+  }
+  .omr-cell.cur { outline: 2px solid var(--accent); outline-offset: 1px; color: var(--text); }
+  .omr-cell.answered { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .omr-cell.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .omr-cell.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .omr-cell.bm::after {
+    content: ""; position: absolute; top: 2px; right: 2px;
+    width: 5px; height: 5px; border-radius: 999px; background: var(--warn);
+  }
+
+  .summary-banner { max-width: 1280px; margin: 12px auto 0; padding: 0 16px; }
+  .summary-card {
+    background: var(--surface); border: 1.5px solid var(--accent);
+    border-radius: 14px; padding: 14px 16px; display: none;
+  }
+  .summary-card.show { display: block; }
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px;
+  }
+  .sum-item {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 12px;
+  }
+  .sum-item strong { display: block; font-size: 15px; margin-top: 2px; font-family: var(--font-mono); }
+
+  .confirm-bar {
+    display: none; margin-top: 8px; padding: 8px 12px; border-radius: 8px;
+    background: var(--warn-soft); border: 1px solid var(--warn); font-size: 12.5px;
+    align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .confirm-bar.show { display: flex; }
+
+  .print-sheet { display: none; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm 11mm; }
+    html, body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+    .topbar, .set-bar, .controls, .summary-banner, .part-tabs, .layout { display: none !important; }
+    .print-sheet { display: block !important; color: #000 !important; font-family: var(--font-sans); }
+    .ps-header {
+      border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 8px;
+    }
+    .ps-title { font-size: 16pt; font-weight: 800; margin: 0; }
+    .ps-meta { font-size: 8.5pt; color: #222; }
+    .ps-cols { column-count: 2; column-gap: 16px; column-rule: 0.5pt solid #bbb; }
+    .ps-item { break-inside: avoid; margin-bottom: 10px; font-size: 8.8pt; line-height: 1.55; }
+    .ps-q { font-weight: 700; margin-bottom: 2px; }
+    .ps-opts { padding-left: 8px; }
+    .ps-ans-break { page-break-before: always; break-before: page; }
+    .ps-ans-title { font-size: 13pt; font-weight: 800; border-bottom: 1.5px solid #000; padding-bottom: 4px; margin-bottom: 8px; }
+    .ps-ans-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-bottom: 12px; font-size: 8.5pt;
+    }
+    .ps-ans-cell { border: 0.6pt solid #444; padding: 3px 5px; text-align: center; font-family: var(--font-mono); }
+    .ps-exp-cols { column-count: 2; column-gap: 14px; column-rule: 0.5pt solid #ccc; }
+    .ps-exp-item { break-inside: avoid; margin-bottom: 7px; font-size: 8.2pt; line-height: 1.5; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-badge">매일 CBT</span>
+      <span class="brand-title">전기기사 필기 누적 학습관</span>
+    </div>
+    <div class="stats-row">
+      <span class="pill" id="stat-progress">풀이 <strong>0/0</strong></span>
+      <span class="pill" id="stat-score">정답 <strong>0</strong></span>
+      <span class="pill" id="stat-total-wrong">누적 오답 <strong>0</strong></span>
+      <span class="pill timer" id="stat-timer" style="display:none">60:00</span>
+    </div>
+  </div>
+</header>
+
+<div class="set-bar">
+  <select class="set-select" id="set-select" aria-label="회차 선택"></select>
+  <span class="schedule-hint">매일 17:00 자동 누적 · 월 전기자기학 / 화 전기기기 / 수 회로·제어 / 목 설비기준 / 금 전력공학 (주말 오답·복습)</span>
+</div>
+
+<div class="controls">
+  <div class="seg" role="tablist" aria-label="풀이 모드">
+    <button type="button" class="active" data-mode="practice">연습 모드 (즉시 채점)</button>
+    <button type="button" data-mode="exam">실전 모의고사</button>
+    <button type="button" data-mode="wrong">누적 오답 시험 (<span id="cnt-wrong">0</span>)</button>
+    <button type="button" data-mode="bookmark">★ 북마크 (<span id="cnt-bm">0</span>)</button>
+  </div>
+  <div class="action-btns">
+    <button type="button" class="btn-sm primary" id="btn-submit-exam" style="display:none">시험 종료 및 채점</button>
+    <button type="button" class="btn-sm" id="btn-backup-open">💾 기록 백업</button>
+    <button type="button" class="btn-sm" id="btn-print-open">🖨️ 인쇄</button>
+    <button type="button" class="btn-sm danger" id="btn-reset">초기화</button>
+  </div>
+</div>
+
+<div class="summary-banner">
+  <div class="confirm-bar" id="backup-panel">
+    <span><strong>풀이 기록 백업/복원</strong> (PC 브라우저·새 회차 HTML 간 기록 이동용)</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <a class="btn-sm primary" id="btn-export-json" download="전기기사_CBT_풀이기록.json" href="#">기록 내보내기(.json)</a>
+      <label class="btn-sm" style="cursor:pointer">기록 불러오기<input type="file" id="input-import-json" accept=".json,application/json" style="display:none"/></label>
+      <button type="button" class="btn-sm" id="btn-backup-close">닫기</button>
+    </div>
+  </div>
+  <div class="confirm-bar" id="print-panel">
+    <span><strong>시험지 인쇄</strong> (현재 보고 있는 회차/오답 목록 전체가 흑백 2단으로 출력됩니다)</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="btn-sm primary" id="btn-print-q">문제지만 인쇄</button>
+      <button type="button" class="btn-sm primary" id="btn-print-all">문제+정답해설 인쇄</button>
+      <a class="btn-sm" id="btn-print-download" download="전기기사_CBT_인쇄용.html" href="#">파일로 저장</a>
+      <a class="btn-sm" href="prompt:지금 보고 있는 전기기사 CBT 세트를 흑백 인쇄용 PDF 파일로 만들어 주세요">PDF로 받기</a>
+      <button type="button" class="btn-sm" id="btn-print-close">닫기</button>
+    </div>
+  </div>
+  <div class="confirm-bar" id="reset-confirm">
+    <span>현재 선택된 화면의 답안을 초기화할까요?</span>
+    <div>
+      <button type="button" class="btn-sm danger" id="btn-reset-yes">예, 초기화</button>
+      <button type="button" class="btn-sm" id="btn-reset-no">취소</button>
+    </div>
+  </div>
+  <div class="summary-card" id="exam-summary"></div>
+</div>
+
+<div class="part-tabs" id="part-tabs"></div>
+
+<main class="layout">
+  <section class="q-card" id="q-card"></section>
+  <aside class="omr-panel">
+    <div class="omr-head">
+      <span>문항 이동 (OMR)</span>
+      <span style="font-size:11px;color:var(--text-sub)">● 주황점 = 북마크</span>
+    </div>
+    <div class="omr-grid" id="omr-grid"></div>
+  </aside>
+</main>
+
+<section class="print-sheet" id="print-sheet"></section>
+
+<script>
+const SETS = [{"id": "2026-12-08-em", "date": "2026-12-08", "weekday": "화", "subject": "전기기기", "title": "12/08(화) 전기기기 기출 100선 (2021~2026)", "parts": ["Part 1. 직류기", "Part 2. 동기기", "Part 3. 변압기", "Part 4. 유도기", "Part 5. 정류기·전력변환·특수기"], "questions": [{"id": "2026-12-08-em-1", "no": 1, "part": 0, "src": "2026-2", "q": "전기자 총 도체수 200, 4극, 중권, 회전수 1500 rpm, 1극당 자속 0.025 Wb인 직류발전기의 유기기전력은 몇 V인가?", "opts": ["100 V", "125 V", "150 V", "250 V"], "ans": 2, "exp": "E = pZΦn/(60a). 중권은 병렬회로수 a=p=4이므로 E = ZΦn/60 = 200×0.025×1500/60 = 125 V."}, {"id": "2026-12-08-em-2", "no": 2, "part": 0, "src": "2025-2", "q": "4극, 중권, 총 도체수 500, 1극 자속 0.01 Wb인 직류발전기가 100 V를 발생시키는 데 필요한 회전수는?", "opts": ["1000 rpm", "1200 rpm", "1600 rpm", "2000 rpm"], "ans": 2, "exp": "중권(a=p)이므로 E = ΦZN/60. 100 = 0.01×500×N/60 = N/12 → N = 1200 rpm."}, {"id": "2026-12-08-em-3", "no": 3, "part": 0, "src": "2025-3", "q": "4극 단중 중권 직류발전기의 전기자전류가 40 A이다. 전기자권선의 각 병렬회로 전류는?", "opts": ["4 A", "6 A", "8 A", "10 A"], "ans": 4, "exp": "단중 중권의 병렬회로수 a = p = 4. 각 병렬회로 전류 = Ia/a = 40/4 = 10 A."}, {"id": "2026-12-08-em-4", "no": 4, "part": 0, "src": "2022-2", "q": "직류기의 다중 중권 권선법에서 전기자 병렬회로 수 a와 극수 P 사이의 관계로 옳은 것은? (단, m은 다중도이다.)", "opts": ["a = 2", "a = 2m", "a = P", "a = mP"], "ans": 4, "exp": "다중 중권(병렬)은 a = mP, 다중 파권(직렬)은 a = 2m이다."}, {"id": "2026-12-08-em-5", "no": 5, "part": 0, "src": "2024-1", "q": "전기자 도체수 152, 4극, 파권 직류발전기에서 Ia = 100 A, 브러시 이동각(전기각) 10°일 때 매극당 감자기자력은?", "opts": ["33.6 AT/극", "52.8 AT/극", "105.6 AT/극", "211.2 AT/극"], "ans": 3, "exp": "파권 a=2. ATd = (Z·Ia/(2aP)) × (2θe/180°) = (152×100/(2×2×4)) × (20/180) = 950/9 ≈ 105.6 AT/극."}, {"id": "2026-12-08-em-6", "no": 6, "part": 0, "src": "2025-3", "q": "직류기 전기자권선에서 주로 사용하는 권선법의 조합은?", "opts": ["폐로권·환상권·이층권", "폐로권·고상권·이층권", "개로권·환상권·단층권", "개로권·고상권·이층권"], "ans": 2, "exp": "실용 직류기 전기자권선은 코일이 닫힌 폐로권, 슬롯에 배치되는 고상권, 상하 2층의 이층권을 쓴다."}, {"id": "2026-12-08-em-7", "no": 7, "part": 0, "src": "2025-3", "q": "도체가 환상 철심의 안팎을 감싸 연속적으로 감기고 두 브러시가 원주상 정류자에서 전류를 취하는 직류기 전기자권선법은?", "opts": ["환상권", "고상권", "단층권", "이층권"], "ans": 1, "exp": "환상 철심의 외주와 내주를 번갈아 감아 정류자에서 전류를 취출하는 초기 권선법은 환상권이다."}, {"id": "2026-12-08-em-8", "no": 8, "part": 0, "src": "2025-3", "q": "직류기 전기자반작용의 영향이 아닌 것은?", "opts": ["주자속이 증가한다.", "전기적 중성축이 이동한다.", "정류자편 사이 전압이 불균일해진다.", "편자작용이 생긴다."], "ans": 1, "exp": "자기포화로 인해 자속 강화분보다 약화분이 커지므로 평균 주자속은 증가하지 않고 감소한다."}, {"id": "2026-12-08-em-9", "no": 9, "part": 0, "src": "2024-3", "q": "직류발전기의 전기자반작용을 상쇄하도록 보극과 보상권선을 배치한다. 전기자 자속이 위쪽이고 계자극이 위 N·아래 S일 때 올바른 조합은?", "opts": ["보극 A=N·B=S, 보상권선 X·Y가 전기자와 같은 방향", "보극 A=N·B=S, 보상권선 X·Y가 모두 반대 방향", "보극 A=S·B=N, 보상권선 X·Y가 전기자와 같은 방향", "보극 A=S·B=N, 보상권선 X·Y가 전기자와 반대 방향"], "ans": 4, "exp": "전기자반작용 자속(위쪽)을 상쇄하려면 보극은 위쪽이 S(A=S, B=N), 보상권선 전류는 전기자 도체 전류와 반대 방향이어야 한다."}, {"id": "2026-12-08-em-10", "no": 10, "part": 0, "src": "2025-2", "q": "직류발전기에서 정류 초기에 전류변화가 커서 불꽃이 발생하는 정류상태는?", "opts": ["과정류", "직선정류", "부족정류", "정현파정류"], "ans": 3, "exp": "부족정류는 전류 반전이 지연되어 정류 말기(출구)에서 급격히 변하며 불꽃이 발생하는 현상(참고: 과정류는 초기 급변)으로 출제 기준상 ③ 부족정류이다."}, {"id": "2026-12-08-em-11", "no": 11, "part": 0, "src": "2023-2", "q": "직류발전기에서 양호한 정류를 얻는 방법이 아닌 것은?", "opts": ["보상권선 설치", "보극 설치", "브러시 접촉저항 증가", "리액턴스 전압 증가"], "ans": 4, "exp": "리액턴스 전압 e = L(di/dt)가 크면 불꽃이 심해지므로, 인덕턴스 L과 리액턴스 전압을 작게 해야 한다."}, {"id": "2026-12-08-em-12", "no": 12, "part": 0, "src": "2022-2", "q": "전부하시의 단자전압이 무부하시의 단자전압보다 높은 직류 발전기는?", "opts": ["분권발전기", "평복권발전기", "과복권발전기", "차동복권발전기"], "ans": 3, "exp": "과복권발전기는 부하 증가 시 직권계자 기자력이 커져 전부하 단자전압 Vn > 무부하 단자전압 V0(부(-)의 전압변동률)가 된다."}, {"id": "2026-12-08-em-13", "no": 13, "part": 0, "src": "2021-3", "q": "직류발전기의 특성곡선에서 각 축에 해당하는 항목으로 틀린 것은?", "opts": ["외부특성곡선: 부하전류와 단자전압", "부하특성곡선: 계자전류와 단자전압", "내부특성곡선: 무부하전류와 단자전압", "무부하특성곡선: 계자전류와 유도기전력"], "ans": 3, "exp": "내부특성곡선은 부하전류(전기자전류)와 유기기전력의 관계를 나타낸 곡선이다."}, {"id": "2026-12-08-em-14", "no": 14, "part": 0, "src": "2025-3", "q": "정격 5 kW, 100 V, 50 A, 1500 rpm인 타여자 직류발전기의 전기자저항이 0.2 Ω이고 브러시 전압강하가 2 V다. 속도와 계자를 일정하게 할 때 무부하와 정격부하의 단자전압 차는?", "opts": ["12 V", "10 V", "8 V", "6 V"], "ans": 1, "exp": "V0 - VN = Ia·Ra + ΔVb = 50×0.2 + 2 = 12 V."}, {"id": "2026-12-08-em-15", "no": 15, "part": 0, "src": "2024-3", "q": "포화되지 않은 직류발전기의 회전수가 4배가 되었을 때 기전력을 종전과 같게 유지하려면 여자자속을 어떻게 해야 하는가?", "opts": ["1/4배", "4배", "1/2배", "2배"], "ans": 1, "exp": "유기기전력 E = kΦN에서 E를 일정하게 유지하려면 N이 4배일 때 Φ는 1/4배여야 한다."}, {"id": "2026-12-08-em-16", "no": 16, "part": 0, "src": "2025-3", "q": "직류분권전동기의 전체 도체수는 100, 단중 중권, 극수 4, 극당 자속 0.628 Wb, 전기자전류 5 A이다. 발생토크는 약 얼마인가?", "opts": ["12.5 N·m", "25 N·m", "50 N·m", "100 N·m"], "ans": 3, "exp": "T = PZΦIa/(2πa). 단중 중권(a=P)이므로 T = ZΦIa/(2π) = 100×0.628×5/(2π) ≈ 50 N·m."}, {"id": "2026-12-08-em-17", "no": 17, "part": 0, "src": "2023-2", "q": "220 V 분권전동기의 입력전류 51.5 A, 계자전류 1.5 A, 전기자저항 0.1 Ω, 속도 1500 rpm, 출력 9 kW일 때 발생토크와 효율은?", "opts": ["5.85 kg·m, 94.8%", "6.98 kg·m, 79.4%", "36.74 kg·m, 79.4%", "57.33 kg·m, 94.8%"], "ans": 2, "exp": "Ia=51.5-1.5=50 A, E=220-50×0.1=215 V, P=EIa=10750 W. T=0.975×10750/1500≈6.98 kg·m, η=9000/(220×51.5)×100≈79.4%."}, {"id": "2026-12-08-em-18", "no": 18, "part": 0, "src": "2024-1", "q": "직류 직권전동기가 1,732 rpm으로 회전한다. 자기포화를 무시하고 부하토크를 3/4로 줄이면 속도는 약 얼마인가?", "opts": ["1,155 rpm", "1,550 rpm", "1,755 rpm", "2,000 rpm"], "ans": 4, "exp": "불포화 직권전동기: T ∝ I², N ∝ 1/I ∝ 1/√T. N2 = 1732×√(4/3) ≈ 2000 rpm."}, {"id": "2026-12-08-em-19", "no": 19, "part": 0, "src": "2024-1", "q": "분권 직류전동기에서 부하변동이 심할 때 넓은 범위로 안정되게 속도를 제어하는 방식은?", "opts": ["계자제어", "저항제어", "워드 레오너드 방식", "주파수제어"], "ans": 3, "exp": "워드 레오너드(Ward-Leonard) 방식은 발전기 단자전압을 연속 조정해 광범위 정밀 속도제어가 가능하다."}, {"id": "2026-12-08-em-20", "no": 20, "part": 0, "src": "2024-1", "q": "DC 서보모터의 제어 기능에 속하지 않는 것은?", "opts": ["역률제어", "전류제어", "속도제어", "위치제어"], "ans": 1, "exp": "직류는 전압·전류 위상차가 없으므로 역률제어 대상이 아니다. 전류(토크)·속도·위치제어가 서보 제어 기능이다."}, {"id": "2026-12-08-em-21", "no": 21, "part": 1, "src": "2025-2", "q": "우리나라 발전소에서 3상 교류를 발생시키는 발전기는?", "opts": ["동기발전기", "분권발전기", "직권발전기", "복권발전기"], "ans": 1, "exp": "대규모 교류 발전소는 일정 주파수의 3상 교류를 발생시키기 위해 원동기로 동기발전기를 구동한다."}, {"id": "2026-12-08-em-22", "no": 22, "part": 1, "src": "2025-3", "q": "보통 회전계자형으로 제작하는 전기기기는?", "opts": ["유도발전기", "타여자 직류발전기", "분권 직류발전기", "동기발전기"], "ans": 4, "exp": "대용량 동기발전기는 고압·대전류 전기자를 고정시키고 소전력 직류 계자를 회전시키는 회전계자형이 유리하다."}, {"id": "2026-12-08-em-23", "no": 23, "part": 1, "src": "2022-2", "q": "유도자형 동기발전기의 설명으로 옳은 것은?", "opts": ["전기자만 고정되어 있다.", "계자극만 고정되어 있다.", "회전자가 없는 특수 발전기이다.", "계자극과 전기자가 고정되어 있다."], "ans": 4, "exp": "유도자형 동기발전기는 계자극과 전기자가 모두 고정되고, 톱니 모양의 철심(유도자)이 회전하는 고주파 발전기다."}, {"id": "2026-12-08-em-24", "no": 24, "part": 1, "src": "2025-2", "q": "극수가 24인 회전기에서 전기각 180°에 해당하는 기계각은?", "opts": ["7.5°", "15°", "22.5°", "30°"], "ans": 2, "exp": "전기각 θe = (P/2)θm. 180° = (24/2)θm → θm = 180°/12 = 15°."}, {"id": "2026-12-08-em-25", "no": 25, "part": 1, "src": "2024-1", "q": "3상 동기발전기에서 코일피치/극피치 = 13/15일 때 기본파 단절권계수는?", "opts": ["sin(π/15)", "sin(13π/15)", "sin(13π/30)", "sin(π/30)"], "ans": 3, "exp": "단절권계수 kp = sin(βπ/2) = sin((13/15)·π/2) = sin(13π/30)."}, {"id": "2026-12-08-em-26", "no": 26, "part": 1, "src": "2025-3", "q": "3상 동기발전기의 권선피치/자극피치가 12/15인 단절권일 때 기본파 단절권계수는?", "opts": ["0.673", "0.876", "0.951", "1.176"], "ans": 3, "exp": "β = 12/15 = 0.8. kp = sin(0.8×90°) = sin72° = cos18° ≈ 0.951."}, {"id": "2026-12-08-em-27", "no": 27, "part": 1, "src": "2024-1", "q": "3상 동기발전기의 매극매상 슬롯수가 3일 때 기본파 분포권계수는?", "opts": ["6sin(π/36)", "3sin(π/18)", "1/[6sin(π/18)]", "1/[12sin(π/36)]"], "ans": 3, "exp": "q=3, m=3이므로 슬롯각 β=180°/(3×3)=20°(π/9). kd = sin(qβ/2)/(q·sin(β/2)) = sin30°/(3sin10°) = 1/[6sin(π/18)]."}, {"id": "2026-12-08-em-28", "no": 28, "part": 1, "src": "2025-2", "q": "교류발전기의 고조파 발생을 줄이는 방법으로 틀린 것은?", "opts": ["전기자권선을 전절권으로 감는다.", "공극 길이를 길게 한다.", "전기자권선을 성형결선으로 한다.", "전기자 슬롯을 스큐한다."], "ans": 1, "exp": "고조파를 줄이려면 전절권이 아니라 단절권과 분포권을 사용해야 한다."}, {"id": "2026-12-08-em-29", "no": 29, "part": 1, "src": "2025-3", "q": "동기발전기의 전기자반작용에서 전기자전류가 유기기전력보다 뒤질 때의 작용은?", "opts": ["교차자화작용", "감자작용", "증자작용", "작용 없음"], "ans": 2, "exp": "동기발전기에서 지상전류(전압보다 뒤짐)는 주자속을 약화시키는 감자작용을, 진상전류는 증자작용을 한다."}, {"id": "2026-12-08-em-30", "no": 30, "part": 1, "src": "2025-3", "q": "동기발전기의 무부하시험과 단락시험만을 조합해도 별도로 구할 수 없는 것은? (단, 무부하손에서는 기계손을 별도 보정한다고 가정한다.)", "opts": ["철손", "단락비", "동기리액턴스", "전기자반작용"], "ans": 4, "exp": "무부하·단락시험으로 동기임피던스(리액턴스), 단락비, 철손은 구할 수 있으나 누설리액턴스와 전기자반작용을 분리할 수는 없다."}, {"id": "2026-12-08-em-31", "no": 31, "part": 1, "src": "2022-2", "q": "3상 동기발전기의 여자전류 10 A에 대한 단자전압이 1000√3 V, 3상 단락전류가 50 A인 경우 동기임피던스는 몇 Ω인가?", "opts": ["5 Ω", "11 Ω", "20 Ω", "34 Ω"], "ans": 3, "exp": "1상 상전압 Vph = 1000√3/√3 = 1000 V. 동기임피던스 Zs = Vph/Is = 1000/50 = 20 Ω."}, {"id": "2026-12-08-em-32", "no": 32, "part": 1, "src": "2024-3", "q": "정격출력 10,000 kVA, 정격전압 6,600 V, 동기임피던스가 매상 3.6 Ω인 3상 동기발전기의 단락비는?", "opts": ["1.30", "1.25", "1.21", "1.15"], "ans": 3, "exp": "기준임피던스 Zb = V²/S = 6.6²/10 = 4.356 Ω. %Zs = (3.6/4.356)×100 = 82.64%. 단락비 Ks = 100/82.64 ≈ 1.21."}, {"id": "2026-12-08-em-33", "no": 33, "part": 1, "src": "2023-2", "q": "단락비가 큰 동기기에 대한 설명으로 옳은 것은?", "opts": ["안정도가 높다.", "기계가 소형이다.", "전압변동률이 크다.", "전기자반작용이 크다."], "ans": 1, "exp": "단락비가 크면 동기임피던스가 작아 전압변동률이 작고 안정도가 높다. 단, 공극이 크고 철·동량이 늘어 대형·고가가 된다."}, {"id": "2026-12-08-em-34", "no": 34, "part": 1, "src": "2024-1", "q": "Y결선 3상 동기발전기에서 Xs = 10 Ω, 상전압 4,000 V, 상 유기기전력 6,400 V, 부하각 30°일 때 3상 출력은?", "opts": ["1,250 kW", "2,560 kW", "3,840 kW", "7,680 kW"], "ans": 3, "exp": "P = 3·E·V·sinδ/Xs = 3×6400×4000×sin30°/10 = 3,840,000 W = 3,840 kW."}, {"id": "2026-12-08-em-35", "no": 35, "part": 1, "src": "2024-3", "q": "무부하 장거리 송전선을 충전하는 동기발전기의 자기여자현상 방지법으로 틀린 것은?", "opts": ["수전단에 변압기를 병렬 접속한다.", "수전단에 콘덴서를 병렬 접속한다.", "수전단에 리액터를 병렬 접속한다.", "발전기 여러 대를 모선에 병렬 접속한다."], "ans": 2, "exp": "자기여자는 선로의 정전용량(진상 충전전류) 때문에 발생하므로, 콘덴서를 추가하면 현상이 악화된다. 분로리액터를 병렬 접속해야 한다."}, {"id": "2026-12-08-em-36", "no": 36, "part": 1, "src": "2025-2", "q": "3상 동기발전기 2대가 병렬운전 중이다. 각 발전기의 1상 기전력은 2000 V, 동기리액턴스는 5 Ω이며 두 기전력 위상차가 30°일 때 발전기 사이의 1상당 수수전력은?", "opts": ["200 kW", "300 kW", "400 kW", "500 kW"], "ans": 1, "exp": "1상 수수전력 P = E²sinδ/(2Xs) = 2000²×sin30°/(2×5) = 200,000 W = 200 kW."}, {"id": "2026-12-08-em-37", "no": 37, "part": 1, "src": "2023-2", "q": "병렬운전 중 A 동기발전기의 여자를 B보다 강하게 하면 A에는 어떤 전류가 흐르는가?", "opts": ["90도 앞선 전류", "90도 뒤진 전류", "동기화 전류", "증가한 부하전류"], "ans": 2, "exp": "병렬 동기발전기 중 여자를 강하게(과여자) 한 발전기에는 기전력보다 약 90° 뒤진 지상 무효순환전류가 흐른다."}, {"id": "2026-12-08-em-38", "no": 38, "part": 1, "src": "2025-2", "q": "동기전동기에 관한 설명으로 옳은 것은?", "opts": ["기동토크가 크다.", "기동조작이 간단하다.", "공극이 좁고 구조가 간단하다.", "여자전류로 역률을 조정할 수 있다."], "ans": 4, "exp": "동기전동기는 자체 기동토크가 없으나 계자 여자전류를 가감해 지상·단위·진상 역률 운전이 가능하다."}, {"id": "2026-12-08-em-39", "no": 39, "part": 1, "src": "2023-2", "q": "동기조상기의 여자전류를 줄이면 어떻게 작용하는가?", "opts": ["콘덴서로 작용", "리액터로 작용", "진상전류가 됨", "저항손을 보상"], "ans": 2, "exp": "동기조상기를 부족여자로 운전하면 지상 무효전력을 흡수해 분로리액터로 작용하고, 과여자는 콘덴서로 작용한다."}, {"id": "2026-12-08-em-40", "no": 40, "part": 1, "src": "2025-3", "q": "동기전동기의 일반적인 일정속도·대용량 연속운전 용도로 적합하지 않은 것은?", "opts": ["크레인", "분쇄기", "송풍기", "압연기"], "ans": 1, "exp": "동기전동기는 기동·정지·정역운전이 빈번하고 큰 기동토크가 필요한 크레인에는 부적합하다."}, {"id": "2026-12-08-em-41", "no": 41, "part": 2, "src": "2024-1", "q": "1차 6,600 V, 60 Hz, 1차 권수 1,000회인 변압기의 최대자속은 약 얼마인가?", "opts": ["0.020 Wb", "0.025 Wb", "0.030 Wb", "0.032 Wb"], "ans": 2, "exp": "E = 4.44fNΦm → Φm = 6600/(4.44×60×1000) ≈ 0.0248 Wb ≈ 0.025 Wb."}, {"id": "2026-12-08-em-42", "no": 42, "part": 2, "src": "2024-1", "q": "1차 탭 6,300 V에서 2차 110 V인 변압기의 2차를 약 120 V로 하려면 1차 탭을 얼마로 선택하는가?", "opts": ["6,000 V", "6,300 V", "6,600 V", "6,900 V"], "ans": 1, "exp": "2차 전압을 높이려면 권수비를 줄여야 하므로 1차 탭전압 = 6300×(110/120) = 5775 V → 가장 가까운 6,000 V 선택."}, {"id": "2026-12-08-em-43", "no": 43, "part": 2, "src": "2023-2", "q": "변압기 와류손은 철심 규소강판 두께와 어떤 관계인가?", "opts": ["두께에 비례", "두께의 제곱에 비례", "두께의 세제곱에 비례", "두께와 무관"], "ans": 2, "exp": "와류손 Pe ∝ f²·Bm²·t² 이므로 강판 두께 t의 제곱에 비례한다."}, {"id": "2026-12-08-em-44", "no": 44, "part": 2, "src": "2023-2", "q": "60 Hz 변압기에 같은 전압으로 50 Hz를 인가하면 자속밀도는 60 Hz 때의 어떻게 되는가?", "opts": ["5/6로 증가", "6/5로 감소", "6/5로 증가", "5/6로 감소"], "ans": 3, "exp": "V = 4.44fNΦm에서 V 일정 시 Bm ∝ 1/f. 60 Hz → 50 Hz면 60/50 = 6/5배로 증가한다."}, {"id": "2026-12-08-em-45", "no": 45, "part": 2, "src": "2025-3", "q": "정격 범위에서 전압과 전압파형을 일정하게 유지하고 주파수만 상승시키면 변압기 철손은 어떻게 변하는가?", "opts": ["증가한다.", "감소한다.", "불변이다.", "일정 기간 증가한다."], "ans": 2, "exp": "V 일정 시 Bm ∝ 1/f. 히스테리시스손 Ph ∝ f·Bm^n ∝ f^(1-n)은 감소하고 와류손 Pe ∝ f²Bm²은 일정하므로 총 철손은 감소한다."}, {"id": "2026-12-08-em-46", "no": 46, "part": 2, "src": "2025-2", "q": "210/105 V 변압기의 1차와 2차를 가극성으로 직렬 연결했다. 1차에 200 V를 가하고 두 권선의 자유단 사이에 전압계를 연결하면 지시값은?", "opts": ["100 V", "200 V", "300 V", "400 V"], "ans": 3, "exp": "권수비 2:1이므로 V1=200 V 인가 시 V2=100 V. 가극성 직렬 연결은 V1 + V2 = 200 + 100 = 300 V."}, {"id": "2026-12-08-em-47", "no": 47, "part": 2, "src": "2025-3", "q": "역률 80% 지상으로 전부하 운전 중인 3상 100 kVA, 3000/200 V 변압기의 저압측 선전류 무효분은?", "opts": ["100 A", "80√3 A", "100√3 A", "500√3 A"], "ans": 3, "exp": "저압측 선전류 I = 100000/(√3×200) = 500/√3 A. sinφ = 0.6이므로 무효분 Iq = I·sinφ = (500/√3)×0.6 = 100√3 A."}, {"id": "2026-12-08-em-48", "no": 48, "part": 2, "src": "2025-2", "q": "5 kVA, 3300/210 V 단상변압기의 단락시험에서 동손이 150 W일 때 퍼센트저항강하는?", "opts": ["2%", "3%", "4%", "5%"], "ans": 2, "exp": "p = (Pcu/SN)×100 = (150/5000)×100 = 3%."}, {"id": "2026-12-08-em-49", "no": 49, "part": 2, "src": "2025-3", "q": "변압기의 %저항강하와 %리액턴스강하가 각각 1.75%, 2%일 때 최대전압변동률이 되는 역률각은?", "opts": ["48.81°", "42.31°", "30.24°", "36.34°"], "ans": 1, "exp": "최대전압변동률 조건 tanθ = q/p = 2/1.75 → θ = arctan(2/1.75) ≈ 48.81°."}, {"id": "2026-12-08-em-50", "no": 50, "part": 2, "src": "2025-2", "q": "정격부하 역률 0.8 지상에서 전압변동률이 12%인 변압기가 있다. %저항강하 p가 %리액턴스강하 q의 1/12일 때 역률 1의 정격부하 전압변동률은?", "opts": ["0.909%", "1.5%", "6.85%", "16.18%"], "ans": 2, "exp": "ε = p·cosφ + q·sinφ = (q/12)(0.8) + q(0.6) = (2/3)q = 12% → q=18%, p=1.5%. 역률 1일 때 ε = p = 1.5%."}, {"id": "2026-12-08-em-51", "no": 51, "part": 2, "src": "2025-2", "q": "임피던스강하가 4%인 변압기가 운전 중 단락되었을 때 단락전류는 정격전류의 몇 배인가?", "opts": ["15배", "20배", "25배", "30배"], "ans": 3, "exp": "단락전류 배수 Is/In = 100/%Z = 100/4 = 25배."}, {"id": "2026-12-08-em-52", "no": 52, "part": 2, "src": "2022-2", "q": "단상 변압기의 무부하 상태에서 V1 = 200sin(ωt+30°) V의 전압을 인가했을 때 I0 = 3sin(ωt+60°) + 0.7sin(3ωt+180°) A의 전류가 흘렀다. 이때 무부하손은 약 몇 W인가?", "opts": ["150 W", "259.8 W", "415.2 W", "512 W"], "ans": 2, "exp": "전압에 3고조파가 없으므로 기본파만 유효전력에 기여한다. P = (200/√2)(3/√2)cos(60°-30°) = 300×cos30° ≈ 259.8 W."}, {"id": "2026-12-08-em-53", "no": 53, "part": 2, "src": "2021-3", "q": "100 kVA, 2300/115 V, 철손 1 kW, 전부하동손 1.25 kW의 변압기가 매일 무부하 10시간, 1/2정격부하(역률 1) 8시간, 전부하(역률 0.8) 6시간 운전할 때 전일효율은 약 몇 %인가?", "opts": ["93.3%", "94.3%", "95.3%", "96.3%"], "ans": 4, "exp": "출력 = 100×0.5×8 + 100×0.8×6 = 880 kWh. 손실 = 1×24 + 1.25×(0.5²×8 + 1²×6) = 34 kWh. η = 880/(880+34)×100 ≈ 96.3%."}, {"id": "2026-12-08-em-54", "no": 54, "part": 2, "src": "2025-2", "q": "변압기의 등가회로 정수를 구하기 위해 필요한 시험이 아닌 것은?", "opts": ["무부하시험", "단락시험", "부하시험", "권선저항 측정시험"], "ans": 3, "exp": "등가회로 정수는 무부하시험(여자회로), 단락시험(등가임피던스), 권선저항 측정으로 구하며 부하시험은 필수가 아니다."}, {"id": "2026-12-08-em-55", "no": 55, "part": 2, "src": "2024-3", "q": "변압기의 무부하시험과 단락시험으로 구할 수 없는 것은?", "opts": ["철손", "전압변동률", "동손", "절연내력"], "ans": 4, "exp": "절연내력은 별도의 내전압시험으로 확인하며, 무부하·단락시험으로는 철손·동손·전압변동률을 구한다."}, {"id": "2026-12-08-em-56", "no": 56, "part": 2, "src": "2021-3", "q": "변압기의 전압변동률에 대한 설명으로 틀린 것은?", "opts": ["일반적으로 부하변동에 대하여 2차 단자전압의 변동이 작을수록 좋다.", "전부하시와 무부하시의 2차 단자전압이 서로 다른 정도를 표시하는 것이다.", "인가전압이 일정한 상태에서 무부하 2차 단자전압에 반비례한다.", "전압변동률은 전등의 광도, 수명, 전동기의 출력 등에 영향을 미친다."], "ans": 3, "exp": "전압변동률 ε = (V20 - V2n)/V2n × 100%로 정격 2차 단자전압 V2n에 반비례(또는 무부하 2차전압과 비례 관계)한다."}, {"id": "2026-12-08-em-57", "no": 57, "part": 2, "src": "2025-3", "q": "3상 변압기의 병렬운전 조건으로 틀린 것은?", "opts": ["각 변압기의 극성이 일치한다.", "권수비와 1·2차 정격전압이 같다.", "각 변압기의 절연저항이 같다.", "각 변압기의 %임피던스강하가 같다."], "ans": 3, "exp": "병렬운전 조건은 극성, 권수비·정격전압, %임피던스(및 R/X비), 상회전·위상변위 일치이며 절연저항 일치는 조건이 아니다."}, {"id": "2026-12-08-em-58", "no": 58, "part": 2, "src": "2022-2", "q": "단상 변압기를 병렬 운전할 경우 부하전류의 분담은?", "opts": ["용량에 비례하고 누설 임피던스에 비례", "용량에 비례하고 누설 임피던스에 반비례", "용량에 반비례하고 누설 리액턴스에 비례", "용량에 반비례하고 누설 리액턴스의 제곱에 비례"], "ans": 2, "exp": "각 변압기의 분담 부하 PA/PB = (PA_N/PB_N)×(%ZB/%ZA)이므로 정격용량에 비례하고 %임피던스(누설임피던스)에 반비례한다."}, {"id": "2026-12-08-em-59", "no": 59, "part": 2, "src": "2024-1", "q": "Δ결선 변압기 한 대가 고장나 V결선으로 운전할 때 고장 전 3대 출력에 대한 공급 가능 출력비는?", "opts": ["81.6%", "66.7%", "50.0%", "57.7%"], "ans": 4, "exp": "V결선 출력 √3P1, Δ결선 출력 3P1 → 비 = √3/3 = 1/√3 ≈ 57.7% (참고: 변압기 이용률은 √3/2 = 86.6%)."}, {"id": "2026-12-08-em-60", "no": 60, "part": 2, "src": "2023-2", "q": "변압기 결선 설명으로 틀린 것은?", "opts": ["Δ-Δ에서 한 상 고장 시 나머지 2대로 V결선 운전이 가능하다.", "Y-Y는 양측 중성점 접지가 가능해 고압 이상전압을 줄일 수 있다.", "Y-Y 중성점 접지 시 제5고조파전류가 흘러 통신선 유도장해를 일으킨다.", "Y-Δ에서 한 상 고장 시 전원공급이 불가능해진다."], "ans": 3, "exp": "Y-Y 중성점 접지 시 통신선 유도장해를 일으키는 주된 고조파는 제3고조파이다."}, {"id": "2026-12-08-em-61", "no": 61, "part": 2, "src": "2024-1", "q": "1차 100 V, 2차 200 V, 선로출력 50 kVA인 승압 단권변압기의 자기용량은?", "opts": ["25 kVA", "50 kVA", "250 kVA", "500 kVA"], "ans": 1, "exp": "자기용량 = 부하용량 × (VH - VL)/VH = 50 × (200 - 100)/200 = 25 kVA."}, {"id": "2026-12-08-em-62", "no": 62, "part": 2, "src": "2025-2", "q": "변압기유의 구비조건으로 틀린 것은?", "opts": ["점도가 높을 것", "응고점이 낮을 것", "인화점이 높을 것", "절연내력이 클 것"], "ans": 1, "exp": "변압기유는 대류 냉각이 잘되도록 점도가 낮아야 한다."}, {"id": "2026-12-08-em-63", "no": 63, "part": 2, "src": "2022-2", "q": "변압기의 습기를 제거하여 절연을 향상시키는 건조법이 아닌 것은?", "opts": ["열풍법", "단락법", "진공법", "건식법"], "ans": 4, "exp": "변압기 건조법에는 열풍법, 단락법, 진공법, 통풍법 등이 있으며 건식법은 해당하지 않는다."}, {"id": "2026-12-08-em-64", "no": 64, "part": 2, "src": "2025-2", "q": "변압기 내부 단락고장을 검출하는 대표적인 계전기는?", "opts": ["부족전압계전기", "비율차동계전기", "재폐로계전기", "선택계전기"], "ans": 2, "exp": "변압기 내부 단락고장은 1·2차 CT 전류의 차를 비교하는 비율차동계전기로 검출한다."}, {"id": "2026-12-08-em-65", "no": 65, "part": 2, "src": "2021-3", "q": "변압기 내부고장 검출을 위해 사용하는 계전기가 아닌 것은?", "opts": ["과전압 계전기", "비율차동 계전기", "부흐홀츠 계전기", "충격 압력 계전기"], "ans": 1, "exp": "비율차동·부흐홀츠·충격압력 계전기는 변압기 내부고장 보호용이고, 과전압 계전기는 계통 과전압 보호용이다."}, {"id": "2026-12-08-em-66", "no": 66, "part": 3, "src": "2025-3", "q": "유도전동기의 동작원리로 옳은 것은?", "opts": ["전자유도와 플레밍의 왼손법칙", "전자유도와 플레밍의 오른손법칙", "정전유도와 플레밍의 왼손법칙", "정전유도와 플레밍의 오른손법칙"], "ans": 1, "exp": "전자유도 현상으로 회전자에 전류가 유도되고, 자계 속 전류 도체가 받는 힘(플레밍의 왼손법칙)으로 회전한다."}, {"id": "2026-12-08-em-67", "no": 67, "part": 3, "src": "2025-3", "q": "정상적인 전동기 운전 상태에서 유도전동기 슬립 s의 범위는?", "opts": ["1 < s < 2", "0 < s < 1", "-1 < s < 0", "s < -1"], "ans": 2, "exp": "전동기 영역 0 < s < 1, 발전기(회생제동) 영역 s < 0, 역상제동 영역 s > 1이다."}, {"id": "2026-12-08-em-68", "no": 68, "part": 3, "src": "2025-2", "q": "3상 유도전동기의 회전자가 슬립 s로 회전할 때 2차 유기전압 E2s와 2차 주파수 f2s는? (E2: 정지 시 2차 유기전압, f1: 1차 주파수)", "opts": ["E2s=sE2, f2s=sf1", "E2s=sE2, f2s=f1/s", "E2s=E2/s, f2s=sf1", "E2s=(1-s)E2, f2s=(1-s)f1"], "ans": 1, "exp": "회전자계와의 상대속도가 s·Ns이므로 2차 유기전압 E2s = sE2, 2차 주파수 f2s = sf1이다."}, {"id": "2026-12-08-em-69", "no": 69, "part": 3, "src": "2024-3", "q": "6극, 60 Hz 3상 유도전동기의 회전자전압이 운전 중 6 V, 정지 시 200 V일 때 회전자속도는?", "opts": ["1200 rpm", "1164 rpm", "2000 rpm", "1730 rpm"], "ans": 2, "exp": "s = 6/200 = 0.03, Ns = 120×60/6 = 1200 rpm. N = (1 - 0.03)×1200 = 1164 rpm."}, {"id": "2026-12-08-em-70", "no": 70, "part": 3, "src": "2021-3", "q": "4극, 60 Hz인 3상 유도전동기가 1725 rpm으로 회전하고 있을 때, 2차 기전력의 주파수(Hz)는?", "opts": ["2.5 Hz", "5 Hz", "7.5 Hz", "10 Hz"], "ans": 1, "exp": "Ns = 120×60/4 = 1800 rpm. s = (1800-1725)/1800 = 1/24. f2 = s·f1 = 60/24 = 2.5 Hz."}, {"id": "2026-12-08-em-71", "no": 71, "part": 3, "src": "2025-3", "q": "3상 유도전동기의 기계적 출력이 P W, 회전수가 N rpm일 때 토크는?", "opts": ["0.975P/N N·m", "0.46P/N N·m", "0.855P/N N·m", "9.55P/N N·m"], "ans": 4, "exp": "T = P/ω = 60P/(2πN) ≈ 9.55P/N N·m."}, {"id": "2026-12-08-em-72", "no": 72, "part": 3, "src": "2025-3", "q": "유도전동기 토크 T와 2차입력 P2 및 동기각속도 ωs의 관계로 옳은 것은?", "opts": ["T는 P2와 ωs의 곱에 비례한다.", "T는 P2에 반비례하고 ωs에 비례한다.", "T는 P2에 비례하고 ωs에 반비례한다.", "T는 P2²에 비례하고 ωs²에 반비례한다."], "ans": 3, "exp": "공극전력(2차입력) P2 = T·ωs 이므로 T = P2/ωs (P2에 비례, ωs에 반비례)."}, {"id": "2026-12-08-em-73", "no": 73, "part": 3, "src": "2024-1", "q": "유도전동기의 동기와트에 대한 설명으로 옳은 것은?", "opts": ["동기속도에서 1차입력", "동기속도에서 2차입력", "동기속도에서 2차출력", "동기속도에서 2차동손"], "ans": 2, "exp": "동기와트 Ps = T·ωs는 동기속도로 환산한 2차입력(공극전력)을 뜻한다."}, {"id": "2026-12-08-em-74", "no": 74, "part": 3, "src": "2025-2", "q": "60 Hz, 6극, 정격출력 10 kW인 유도전동기가 슬립 5%로 운전할 때 2차동손이 500 W이다. 전부하 토크는 약 얼마인가?", "opts": ["83.8 N·m", "8.55 N·m", "88.6 N·m", "9.55 N·m"], "ans": 1, "exp": "Ns = 1200 rpm, N = (1-0.05)×1200 = 1140 rpm. T = 9.55×10000/1140 ≈ 83.8 N·m."}, {"id": "2026-12-08-em-75", "no": 75, "part": 3, "src": "2022-2", "q": "380 V, 60 Hz, 4극, 10 kW인 3상 유도전동기의 전부하 슬립이 4%이다. 전원 전압을 10% 낮추는 경우 전부하 슬립은 약 몇 %인가?", "opts": ["3.3%", "3.6%", "4.4%", "4.9%"], "ans": 4, "exp": "동일 부하토크에서 슬립은 전압의 제곱에 반비례(s ∝ 1/V²). s' = 4% / 0.9² ≈ 4.94%."}, {"id": "2026-12-08-em-76", "no": 76, "part": 3, "src": "2024-1", "q": "3상 권선형 유도전동기의 2차저항을 2배로 하면 최대토크 크기는?", "opts": ["변하지 않는다.", "2배 증가한다.", "1/2로 감소한다.", "4배 증가한다."], "ans": 1, "exp": "비례추이에 따라 2차저항을 바꾸면 최대토크 발생 슬립만 이동할 뿐 최대토크의 크기는 변하지 않는다."}, {"id": "2026-12-08-em-77", "no": 77, "part": 3, "src": "2025-3", "q": "3상 권선형 유도전동기의 전부하 슬립이 5%, 2차 1상 저항이 0.5 Ω이다. 기동토크를 전부하토크와 같게 하려면 2차 1상에 삽입할 외부저항은?", "opts": ["8.5 Ω", "9 Ω", "9.5 Ω", "10 Ω"], "ans": 3, "exp": "비례추이: r2/s = (r2+R)/1 → 0.5/0.05 = 0.5 + R → R = 10 - 0.5 = 9.5 Ω."}, {"id": "2026-12-08-em-78", "no": 78, "part": 3, "src": "2025-3", "q": "3상 권선형 유도전동기의 대표적인 기동법은?", "opts": ["분상기동법", "반발기동법", "커패시터기동법", "2차저항기동법"], "ans": 4, "exp": "권선형 유도전동기는 슬립링을 통해 2차 외부저항을 삽입하는 2차저항기동법을 사용한다."}, {"id": "2026-12-08-em-79", "no": 79, "part": 3, "src": "2025-3", "q": "유도전동기의 역률이 나빠지는 경우는?", "opts": ["같은 용량에서 극수가 증가한다.", "무부하에서 정격부하로 운전한다.", "같은 극수에서 권선형 대신 농형을 사용한다.", "2차 여자기의 전압을 회전자전압보다 90° 앞서게 한다."], "ans": 1, "exp": "같은 용량에서 극수가 증가하면 자극피치가 좁아져 여자전류·누설리액턴스 비중이 커지므로 역률이 저하된다."}, {"id": "2026-12-08-em-80", "no": 80, "part": 3, "src": "2025-2", "q": "유도전동기에서 인가전압은 일정하고 주파수가 정격값보다 감소할 때 나타나는 현상으로 옳지 않은 것은?", "opts": ["철손이 증가한다.", "효율이 나빠진다.", "동기속도가 감소한다.", "누설리액턴스가 증가한다."], "ans": 4, "exp": "누설리액턴스 X = 2πfL이므로 주파수 f가 감소하면 누설리액턴스도 감소한다."}, {"id": "2026-12-08-em-81", "no": 81, "part": 3, "src": "2023-2", "q": "유도전동기의 게르게스 현상이 생기는 슬립은 대략 얼마인가?", "opts": ["0.25", "0.50", "0.70", "0.80"], "ans": 2, "exp": "권선형 유도전동기 2차측 1선 단선 시 슬립 약 0.5 부근에서 토크가 감소해 더 이상 가속되지 않는 게르게스 현상이 나타난다."}, {"id": "2026-12-08-em-82", "no": 82, "part": 3, "src": "2021-3", "q": "3상 유도전동기에서 고조파 회전자계가 기본파 회전방향과 역방향인 고조파는?", "opts": ["제3고조파", "제5고조파", "제7고조파", "제13고조파"], "ans": 2, "exp": "h = 6n+1(7, 13…)은 정방향, h = 6n-1(5, 11…)은 역방향 회전자계를 만든다."}, {"id": "2026-12-08-em-83", "no": 83, "part": 3, "src": "2021-3", "q": "유도전동기의 슬립 측정법이 아닌 것은?", "opts": ["수화기법", "직류밀리볼트계법", "스트로보스코프법", "프로니브레이크법"], "ans": 4, "exp": "프로니브레이크법은 전동기의 토크·축출력 측정법이며, 슬립 측정법이 아니다."}, {"id": "2026-12-08-em-84", "no": 84, "part": 3, "src": "2021-3", "q": "권선형 유도전동기의 2차 여자법 중 2차 단자에서 나오는 전력을 동력으로 바꿔서 직류전동기에 가하는 방식은?", "opts": ["회생방식", "크레머방식", "플러깅방식", "세르비우스방식"], "ans": 2, "exp": "2차 슬립 전력을 정류해 주축 직결 직류전동기로 회수하는 방식은 크레머(Kramer) 방식이다."}, {"id": "2026-12-08-em-85", "no": 85, "part": 3, "src": "2024-3", "q": "60 Hz, 600 rpm인 동기전동기에 직결하여 기동시키는 유도전동기의 적절한 극수는?", "opts": ["6극", "8극", "10극", "12극"], "ans": 3, "exp": "동기전동기 600 rpm(12극)을 동기속도까지 끌어올리려면 슬립을 고려해 동기속도가 600 rpm보다 큰 10극(720 rpm)을 쓴다."}, {"id": "2026-12-08-em-86", "no": 86, "part": 4, "src": "2023-2", "q": "발생된 교류전원의 주파수를 다른 주파수로 직접 변환하는 장치는?", "opts": ["초퍼", "인버터", "사이클로컨버터", "컨버터"], "ans": 3, "exp": "사이클로컨버터는 직류 중간단 없이 교류 주파수를 직접 다른 주파수로 변환하는 AC-AC 변환기다."}, {"id": "2026-12-08-em-87", "no": 87, "part": 4, "src": "2025-2", "q": "무정전전원장치(UPS)에 사용되는 컨버터의 주된 목적은?", "opts": ["교류전압 변동 안정화", "교류 주파수 변환", "교류전압을 직류전압으로 변환", "교류전압을 다른 교류전압으로 직접 변환"], "ans": 3, "exp": "UPS에서 컨버터(정류기)는 상용 AC를 DC로 변환해 축전지 충전 및 인버터 입력에 공급한다."}, {"id": "2026-12-08-em-88", "no": 88, "part": 4, "src": "2025-2", "q": "양방향성 3단자 사이리스터는?", "opts": ["SCR", "SSS", "SCS", "TRIAC"], "ans": 4, "exp": "TRIAC은 MT1·MT2·Gate 3단자로 교류 양방향 전류를 제어하는 소자다."}, {"id": "2026-12-08-em-89", "no": 89, "part": 4, "src": "2025-3", "q": "IGBT에 대한 설명으로 틀린 것은?", "opts": ["MOSFET처럼 전압제어 소자이다.", "역저지형 IGBT는 설계 정격 범위에서 역방향 전압을 저지할 수 있다.", "게이트-이미터 입력임피던스가 매우 낮아 BJT보다 구동하기 쉽다.", "BJT처럼 온전압강하가 낮고 큰 전류를 흘릴 수 있다."], "ans": 3, "exp": "IGBT는 MOS 게이트 구조로 입력임피던스가 매우 높아 구동 전력이 작고 구동이 쉽다."}, {"id": "2026-12-08-em-90", "no": 90, "part": 4, "src": "2021-3", "q": "다이오드를 사용한 정류회로에서 다이오드를 여러 개 직렬로 연결하면 어떤 효과가 있는가?", "opts": ["전력공급의 증대", "출력전압의 맥동률 감소", "다이오드를 과전류로부터 보호", "다이오드를 과전압으로부터 보호"], "ans": 4, "exp": "다이오드 직렬 연결은 역전압 분담으로 과전압 보호, 병렬 연결은 전류 분담으로 과전류 보호 목적이다."}, {"id": "2026-12-08-em-91", "no": 91, "part": 4, "src": "2025-2", "q": "단상 전파정류회로의 정류효율은?", "opts": ["4/π²×100%", "π/4×100%", "8/π²×100%", "π/8×100%"], "ans": 3, "exp": "단상 전파정류 η = (Idc/Irms)² = [(2Im/π)/(Im/√2)]² = 8/π² ≈ 81.2%."}, {"id": "2026-12-08-em-92", "no": 92, "part": 4, "src": "2021-3", "q": "단상 반파정류회로에서 직류전압의 평균값 210 V를 얻는 데 필요한 변압기 2차 전압의 실효값은 약 몇 V인가? (단, 순저항 부하, 정류기 전압강하 평균값 15 V)", "opts": ["400 V", "433 V", "500 V", "566 V"], "ans": 3, "exp": "단상 반파정류 Vdc = 0.45V. 무부하 2차측 직류환산전압 = 210 + 15 = 225 V → V = 225/0.45 = 500 V."}, {"id": "2026-12-08-em-93", "no": 93, "part": 4, "src": "2024-1", "q": "단상 혼합 브리지 정류회로에서 교류측 실효전압 E, 점호각 α일 때 직류 평균전압은?", "opts": ["(2√2E/π)(1+cosα)/2", "(2√2E/π)(1-cosα)/2", "(√2E/π)(1+sinα)", "(√2E/π)(1-sinα)"], "ans": 1, "exp": "반제어(혼합) 단상 브리지 정류기의 직류 평균전압 Ed = (√2E/π)(1+cosα) = (2√2E/π)(1+cosα)/2."}, {"id": "2026-12-08-em-94", "no": 94, "part": 4, "src": "2024-3", "q": "정류기의 직류 부하전압이 2000 V이고 맥동률이 3%일 때 포함된 교류분 전압은?", "opts": ["20 V", "30 V", "50 V", "60 V"], "ans": 4, "exp": "맥동률 γ = Vac/Vdc → Vac = 0.03 × 2000 = 60 V."}, {"id": "2026-12-08-em-95", "no": 95, "part": 4, "src": "2025-3", "q": "스테핑모터에 대한 설명 중 틀린 것은?", "opts": ["회전속도는 스테핑 주파수에 반비례한다.", "총 회전각은 스텝각과 스텝수의 곱이다.", "분해능은 스텝각에 반비례한다.", "펄스로 구동되는 전동기이다."], "ans": 1, "exp": "스테핑모터의 회전속도는 단위시간당 인가되는 펄스(스테핑) 주파수에 비례한다."}, {"id": "2026-12-08-em-96", "no": 96, "part": 4, "src": "2024-3", "q": "스텝각이 2°이고 스테핑주파수가 1800 pps인 스테핑모터의 축속도는?", "opts": ["8 rps", "10 rps", "12 rps", "14 rps"], "ans": 2, "exp": "축속도 n = fp·θs/360° = 1800×2°/360° = 10 rps."}, {"id": "2026-12-08-em-97", "no": 97, "part": 4, "src": "2025-3", "q": "단상 직권 정류자전동기의 전기자권선과 계자권선에 대한 설명으로 틀린 것은?", "opts": ["계자권선 권수를 적게 한다.", "전기자권선 권수를 크게 한다.", "변압기기전력을 줄여 역률저하를 방지한다.", "브러시로 단락되는 코일의 단락전류를 크게 한다."], "ans": 4, "exp": "단상 직권 정류자전동기는 정류를 양호하게 하기 위해 브러시로 단락되는 코일의 단락전류를 작게 해야 한다."}, {"id": "2026-12-08-em-98", "no": 98, "part": 4, "src": "2025-2", "q": "단상직권 정류자전동기에서 극수 p, 전기자 병렬회로수 2a, 전도체수 Z, 회전속도 n rpm, 주자속 최대값 Φm일 때 속도기전력 실효값은?", "opts": ["pZnΦm/(60a√2)", "√2pZnΦm/(60a)", "pZnΦm/(120a)", "2pZnΦm/(60a)"], "ans": 1, "exp": "직류기 평균기전력 식에 정현파 자속의 실효값 Φm/√2를 적용하면 pZnΦm/(60a√2)이다."}, {"id": "2026-12-08-em-99", "no": 99, "part": 4, "src": "2024-1", "q": "단상 직권 정류자전동기에서 전기자반작용을 상쇄하는 C 권선의 명칭은?", "opts": ["제어권선", "보상권선", "보극권선", "단층권선"], "ans": 2, "exp": "전기자반작용 자속을 상쇄하기 위해 전기자와 직렬로 감는 권선은 보상권선이다."}, {"id": "2026-12-08-em-100", "no": 100, "part": 4, "src": "2024-1", "q": "3상 직권 정류자전동기에 중간 직렬변압기를 쓰는 이유가 아닌 것은?", "opts": ["정류자전압 조정", "회전자 상수 감소", "실효권수비 조정", "경부하 속도 이상상승 방지"], "ans": 2, "exp": "중간 직렬변압기는 정류자전압·실효권수비 조정 및 철심 포화를 이용한 경부하 과속 방지용이며 회전자 상수 감소와는 무관하다."}]}];
+const CIRCLED = ["1", "2", "3", "4"];
+const CIRCLED_SYM = ["①", "②", "③", "④"];
+
+let currentSetIdx = SETS.length - 1;
+let mode = "practice";
+let partFilter = -1;
+let examSubmitted = false;
+let currentIdx = 0;
+let timerSec = 60 * 60;
+let timerId = null;
+
+function escHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function fracHtml(num, den) {
+  return `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+}
+
+function formatMath(raw) {
+  let s = escHtml(raw);
+
+  // 1) Explicit [[num|den]] syntax if used in future sets
+  s = s.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, a, b) => fracHtml(a.trim(), b.trim()));
+
+  // 2) Keep slash for non-fraction labels (e.g. 210/105 V, 3000/200 V, 2300/115 V, 12/08, R/X, AT/극, 피치/극피치)
+  // Protect known non-math slash tokens with placeholders
+  const protectedTokens = [];
+  const protect = (regex) => {
+    s = s.replace(regex, (m) => {
+      const idx = protectedTokens.length;
+      protectedTokens.push(m);
+      return `@@PROT${idx}@@`;
+    });
+  };
+  protect(/\b\d{3,4}\/\d{2,3}\s*V/g);
+  protect(/\b\d{1,2}\/\d{1,2}\b(?=\s*\([월화수목금토일]\))/g);
+  protect(/AT\/극/g);
+  protect(/R\/X/g);
+  protect(/N·m/g);
+  protect(/kW|kVA|kWh|rpm|pps|rps|Hz|Wb/g);
+
+  // 3) Format complex parenthesized expressions: (A)/(B), expr/(B), (A)/expr
+  // e.g. (2√2E/π)(1+cosα)/2 -> first handle inner / then outer /
+  // Handle (expr)/(expr)
+  s = s.replace(/\(([^()]+)\)\s*\/\s*\(([^()]+)\)/g, (_, a, b) => fracHtml(a, b));
+  // Handle [expr]/[expr]
+  s = s.replace(/\[([^\[\]]+)\]\s*\/\s*\[([^\[\]]+)\]/g, (_, a, b) => fracHtml(a, b));
+  // Handle token/(expr) e.g. 6600/(4.44×60×1000), E²sinδ/(2Xs), 1/[6sin(π/18)]
+  s = s.replace(/([A-Za-z0-9α-ωΑ-ΩΦΔ²³·×√°\.]+)\s*\/\s*\(([^()]+)\)/g, (_, a, b) => fracHtml(a, b));
+  // Handle (expr)/token e.g. (150/5000) or (4000×sin30°)/10 -> first handle inner if needed, then outer
+  s = s.replace(/\(([^()]+)\)\s*\/\s*([A-Za-z0-9α-ωΑ-ΩΦΔ²³·×√°\.]+)/g, (_, a, b) => fracHtml(a, b));
+  // Handle remaining chained or simple math fractions like 2000²×sin30°/10, 40/4, 13/15, 1/√3, P2/ωs, π/15, 9.55P/N
+  s = s.replace(/([A-Za-z0-9α-ωΑ-ΩΦΔ²³·×√°\.]+)\s*\/\s*([A-Za-z0-9α-ωΑ-ΩΦΔ²³·×√°\.]+)/g, (m, a, b) => {
+    // Skip Korean word slashes like "전류/전압" (already won't match ASCII+Greek)
+    return fracHtml(a, b);
+  });
+
+  // Restore protected tokens
+  s = s.replace(/@@PROT(\d+)@@/g, (_, idx) => protectedTokens[parseInt(idx, 10)]);
+  return s;
+}
+
+function ansKey(q) { return "ans_" + q.id; }
+function bmKey(q) { return "bm_" + q.id; }
+
+function getAns(q) {
+  const v = localStorage.getItem(ansKey(q));
+  if (v) return parseInt(v, 10);
+  if (q.id.startsWith("2026-12-08-em-")) {
+    const leg = localStorage.getItem("q_" + q.no);
+    if (leg) return parseInt(leg, 10);
+  }
+  return 0;
+}
+function setAns(q, val) { localStorage.setItem(ansKey(q), String(val)); }
+function getBm(q) {
+  if (localStorage.getItem(bmKey(q)) === "1") return true;
+  if (q.id.startsWith("2026-12-08-em-")) return localStorage.getItem("bm_" + q.no) === "1";
+  return false;
+}
+function toggleBm(q) {
+  if (getBm(q)) {
+    localStorage.removeItem(bmKey(q));
+    if (q.id.startsWith("2026-12-08-em-")) localStorage.removeItem("bm_" + q.no);
+  } else {
+    localStorage.setItem(bmKey(q), "1");
+  }
+}
+
+function allQuestions() {
+  const out = [];
+  SETS.forEach((s, si) => s.questions.forEach(q => out.push({ ...q, _setTitle: s.title, _subject: s.subject, _parts: s.parts, _setIdx: si })));
+  return out;
+}
+
+function getActiveList() {
+  if (mode === "wrong") {
+    return allQuestions().filter(q => {
+      const a = getAns(q);
+      return a !== 0 && a !== q.ans;
+    });
+  }
+  if (mode === "bookmark") {
+    return allQuestions().filter(q => getBm(q));
+  }
+  const s = SETS[currentSetIdx];
+  return s.questions
+    .filter(q => partFilter === -1 || q.part === partFilter)
+    .map(q => ({ ...q, _setTitle: s.title, _subject: s.subject, _parts: s.parts, _setIdx: currentSetIdx }));
+}
+
+function renderSetSelect() {
+  const sel = document.getElementById("set-select");
+  sel.innerHTML = SETS.map((s, idx) =>
+    `<option value="${idx}" ${idx === currentSetIdx ? "selected" : ""}>${escHtml(s.title)} (${s.questions.length}문항)</option>`
+  ).join("");
+  sel.disabled = (mode === "wrong" || mode === "bookmark");
+  sel.onchange = () => {
+    currentSetIdx = parseInt(sel.value, 10);
+    partFilter = -1;
+    currentIdx = 0;
+    examSubmitted = false;
+    renderAll();
+  };
+}
+
+function updateStats() {
+  const s = SETS[currentSetIdx];
+  let answered = 0, correct = 0;
+  s.questions.forEach(q => {
+    const a = getAns(q);
+    if (a !== 0) {
+      answered++;
+      if (a === q.ans) correct++;
+    }
+  });
+  const allQ = allQuestions();
+  let totalWrong = 0, totalBm = 0;
+  allQ.forEach(q => {
+    const a = getAns(q);
+    if (a !== 0 && a !== q.ans) totalWrong++;
+    if (getBm(q)) totalBm++;
+  });
+  document.getElementById("stat-progress").innerHTML = `풀이 <strong>${answered}/${s.questions.length}</strong>`;
+  const showScore = (mode !== "exam" || examSubmitted);
+  document.getElementById("stat-score").innerHTML = showScore
+    ? `정답 <strong>${correct}</strong> (${s.questions.length ? Math.round(correct / s.questions.length * 100) : 0}점)`
+    : `정답 <strong>채점 전</strong>`;
+  document.getElementById("stat-total-wrong").innerHTML = `누적 오답 <strong>${totalWrong}</strong>`;
+  document.getElementById("cnt-wrong").textContent = totalWrong;
+  document.getElementById("cnt-bm").textContent = totalBm;
+}
+
+function renderPartTabs() {
+  const el = document.getElementById("part-tabs");
+  if (mode === "wrong" || mode === "bookmark") { el.innerHTML = ""; return; }
+  const s = SETS[currentSetIdx];
+  const items = [{ idx: -1, label: `전체 (${s.questions.length})` }].concat(
+    (s.parts || []).map((p, i) => ({ idx: i, label: p.replace(/^Part \d+\.\s*/, "") }))
+  );
+  el.innerHTML = items.map(it =>
+    `<button type="button" class="part-tab ${partFilter === it.idx ? "active" : ""}" data-part="${it.idx}">${escHtml(it.label)}</button>`
+  ).join("");
+  el.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      partFilter = parseInt(btn.dataset.part, 10);
+      currentIdx = 0;
+      renderAll();
+    };
+  });
+}
+
+function renderOMR(list) {
+  const grid = document.getElementById("omr-grid");
+  const showGrade = (mode !== "exam" || examSubmitted);
+  grid.innerHTML = list.map((q, idx) => {
+    const a = getAns(q);
+    const bm = getBm(q);
+    const cls = ["omr-cell"];
+    if (idx === currentIdx) cls.push("cur");
+    if (bm) cls.push("bm");
+    if (a !== 0) {
+      if (showGrade) cls.push(a === q.ans ? "ok" : "bad");
+      else cls.push("answered");
+    }
+    return `<button type="button" class="${cls.join(" ")}" data-idx="${idx}">${idx + 1}</button>`;
+  }).join("");
+  grid.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => { currentIdx = parseInt(btn.dataset.idx, 10); renderAll(); };
+  });
+}
+
+function renderQuestion(list) {
+  const card = document.getElementById("q-card");
+  if (!list.length) {
+    card.innerHTML = `<div style="padding:36px 12px;text-align:center;color:var(--text-sub)">
+      ${mode === "wrong" ? "아직 틀린 문제가 없어요! 연습/모의고사에서 문제를 풀면 오답이 자동으로 이곳에 쌓입니다." : "해당 조건의 문항이 없습니다."}<br/><br/>
+      <button type="button" class="btn-sm primary" onclick="switchMode('practice')">연습 모드로 돌아가기</button>
+    </div>`;
+    return;
+  }
+  if (currentIdx >= list.length) currentIdx = 0;
+  const q = list[currentIdx];
+  const sel = getAns(q);
+  const bm = getBm(q);
+  const showGrade = (mode !== "exam" && sel !== 0) || (mode === "exam" && examSubmitted);
+
+  const optsHtml = q.opts.map((text, idx) => {
+    const oNum = idx + 1;
+    const cls = ["opt"];
+    if (showGrade) {
+      if (oNum === q.ans) cls.push("correct");
+      else if (oNum === sel && sel !== q.ans) cls.push("wrong");
+    } else if (oNum === sel) {
+      cls.push("selected");
+    }
+    return `<button type="button" class="${cls.join(" ")}" data-opt="${oNum}">
+      <span class="opt-idx">${CIRCLED[idx]}</span>
+      <span>${formatMath(text)}</span>
+    </button>`;
+  }).join("");
+
+  let expHtml = "";
+  if (showGrade) {
+    const isOk = sel === q.ans;
+    const cls = sel === 0 ? "exp-box" : (isOk ? "exp-box ok" : "exp-box bad");
+    const title = sel === 0 ? `미응답 · 정답 ${q.ans}번` : (isOk ? `정답입니다! (${q.ans}번)` : `오답입니다 · 정답은 ${q.ans}번`);
+    expHtml = `<div class="${cls}">
+      <div class="exp-title">${title}</div>
+      <div>${formatMath(q.exp)}</div>
+    </div>`;
+  }
+
+  const partLabel = (q._parts && q._parts[q.part]) ? q._parts[q.part] : q._subject;
+  card.innerHTML = `
+    <div class="q-meta">
+      <div class="q-tags">
+        <span class="q-num">Q${currentIdx + 1}.</span>
+        <span class="q-tag">${escHtml(q._subject)}</span>
+        <span class="q-tag">${escHtml(partLabel)}</span>
+        <span class="q-tag">${escHtml(q.src)} 기출</span>
+      </div>
+      <button type="button" class="bm-btn ${bm ? "on" : ""}" id="btn-bm">${bm ? "★ 북마크됨" : "☆ 북마크"}</button>
+    </div>
+    <div class="q-stem">${formatMath(q.q)}</div>
+    <div class="opts">${optsHtml}</div>
+    ${expHtml}
+    <div class="nav-row">
+      <button type="button" class="nav-btn" id="btn-prev" ${currentIdx <= 0 ? "disabled" : ""}>← 이전 문제</button>
+      <span class="kbd-hint">단축키: 1~4 선택 · ←/→ 이동 · B 북마크</span>
+      <button type="button" class="nav-btn primary" id="btn-next" ${currentIdx >= list.length - 1 ? "disabled" : ""}>다음 문제 →</button>
+    </div>
+  `;
+
+  card.querySelectorAll(".opt").forEach(btn => {
+    btn.onclick = () => {
+      if (mode === "exam" && examSubmitted) return;
+      setAns(q, parseInt(btn.dataset.opt, 10));
+      renderAll();
+    };
+  });
+  document.getElementById("btn-bm").onclick = () => { toggleBm(q); renderAll(); };
+  document.getElementById("btn-prev").onclick = () => { if (currentIdx > 0) { currentIdx--; renderAll(); } };
+  document.getElementById("btn-next").onclick = () => { if (currentIdx < list.length - 1) { currentIdx++; renderAll(); } };
+}
+
+function buildPrintMarkup(includeAns) {
+  const list = getActiveList();
+  const title = mode === "wrong" ? "전기기사 누적 오답 집중 시험지"
+    : (mode === "bookmark" ? "전기기사 ★ 북마크 복습 시험지" : SETS[currentSetIdx].title);
+  const qHtml = list.map((q, idx) => `
+    <div class="ps-item">
+      <div class="ps-q">${idx + 1}. [${escHtml(q.src)}] ${formatMath(q.q)}</div>
+      <div class="ps-opts">${q.opts.map((o, i) => `<div>${CIRCLED_SYM[i]} ${formatMath(o)}</div>`).join("")}</div>
+    </div>
+  `).join("");
+
+  let ansHtml = "";
+  if (includeAns) {
+    ansHtml = `
+      <div class="ps-ans-break">
+        <div class="ps-ans-title">정답표 및 핵심 해설 (${escHtml(title)})</div>
+        <div class="ps-ans-grid">
+          ${list.map((q, idx) => `<div class="ps-ans-cell">${idx + 1}. ${CIRCLED_SYM[q.ans - 1]}</div>`).join("")}
+        </div>
+        <div class="ps-exp-cols">
+          ${list.map((q, idx) => `
+            <div class="ps-exp-item">
+              <strong>${idx + 1}. 정답 ${CIRCLED_SYM[q.ans - 1]} [${escHtml(q.src)}]</strong><br/>
+              ${formatMath(q.exp)}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="ps-header">
+      <div>
+        <h1 class="ps-title">${escHtml(title)}</h1>
+        <div class="ps-meta">총 ${list.length}문항 · 흑백 인쇄용</div>
+      </div>
+      <div class="ps-meta">이름: ____________ &nbsp; 점수: ____ / ${list.length}</div>
+    </div>
+    <div class="ps-cols">${qHtml}</div>
+    ${ansHtml}
+  `;
+}
+
+function updatePrintDownloadLink() {
+  const markup = buildPrintMarkup(true);
+  const doc = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"/><title>전기기사 CBT 인쇄용</title><style>
+    @page{size:A4 portrait;margin:12mm 11mm;}
+    body{font-family:"Malgun Gothic",sans-serif;color:#000;background:#fff;margin:0;padding:12px;}
+    .ps-header{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;}
+    .ps-title{font-size:15pt;font-weight:800;margin:0;}
+    .ps-meta{font-size:8.5pt;color:#222;}
+    .ps-cols{column-count:2;column-gap:16px;column-rule:0.5pt solid #bbb;}
+    .ps-item{break-inside:avoid;margin-bottom:10px;font-size:8.8pt;line-height:1.55;}
+    .ps-q{font-weight:700;margin-bottom:2px;}
+    .ps-opts{padding-left:8px;}
+    .ps-ans-break{page-break-before:always;break-before:page;margin-top:20px;}
+    .ps-ans-title{font-size:13pt;font-weight:800;border-bottom:1.5px solid #000;padding-bottom:4px;margin-bottom:8px;}
+    .ps-ans-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:12px;font-size:8.5pt;}
+    .ps-ans-cell{border:0.6pt solid #444;padding:3px 5px;text-align:center;}
+    .ps-exp-cols{column-count:2;column-gap:14px;column-rule:0.5pt solid #ccc;}
+    .ps-exp-item{break-inside:avoid;margin-bottom:7px;font-size:8.2pt;line-height:1.5;}
+    .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;line-height:1.1;font-size:0.88em;}
+    .frac .num{border-bottom:1px solid #000;padding:0 3px 1px;text-align:center;}
+    .frac .den{padding:1px 3px 0;text-align:center;}
+  </style></head><body>${markup}<script>window.onload=function(){try{window.print();}catch(e){}};<\/script></body></html>`;
+  const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
+  const a = document.getElementById("btn-print-download");
+  if (a.dataset.url) URL.revokeObjectURL(a.dataset.url);
+  const url = URL.createObjectURL(blob);
+  a.href = url;
+  a.dataset.url = url;
+}
+
+function triggerPrint(includeAns) {
+  document.getElementById("print-sheet").innerHTML = buildPrintMarkup(includeAns);
+  window.print();
+}
+
+function startTimer(totalQ) {
+  stopTimer();
+  timerSec = Math.max(20, totalQ) * 60;
+  const el = document.getElementById("stat-timer");
+  el.style.display = "inline-block";
+  const tick = () => {
+    const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+    const s = String(timerSec % 60).padStart(2, "0");
+    el.textContent = `${m}:${s}`;
+    if (timerSec <= 0) { stopTimer(); submitExam(); return; }
+    timerSec--;
+  };
+  tick();
+  timerId = setInterval(tick, 1000);
+}
+function stopTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  if (mode !== "exam") document.getElementById("stat-timer").style.display = "none";
+}
+
+function submitExam() {
+  examSubmitted = true;
+  stopTimer();
+  const list = getActiveList();
+  let ok = 0;
+  list.forEach(q => { if (getAns(q) === q.ans) ok++; });
+  const score = list.length ? Math.round(ok / list.length * 100) : 0;
+  const box = document.getElementById("exam-summary");
+  box.classList.add("show");
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <strong style="font-size:16px">모의고사 결과: ${ok} / ${list.length}문항 (${score}점 · ${score >= 60 ? "합격권 60점 이상" : "60점 미만 보완 필요"})</strong>
+      <button type="button" class="btn-sm" onclick="switchMode('wrong')">누적 오답 바로 풀기</button>
+    </div>
+  `;
+  renderAll();
+}
+
+function switchMode(nextMode) {
+  mode = nextMode;
+  document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  const submitBtn = document.getElementById("btn-submit-exam");
+  const summaryBox = document.getElementById("exam-summary");
+  currentIdx = 0;
+  if (mode === "exam") {
+    examSubmitted = false;
+    submitBtn.style.display = "inline-block";
+    summaryBox.classList.remove("show");
+    startTimer(getActiveList().length);
+  } else {
+    submitBtn.style.display = "none";
+    stopTimer();
+    summaryBox.classList.remove("show");
+  }
+  renderAll();
+}
+
+function renderAll() {
+  const list = getActiveList();
+  renderSetSelect();
+  updateStats();
+  renderPartTabs();
+  renderQuestion(list);
+  renderOMR(list);
+  updatePrintDownloadLink();
+}
+
+function updateExportLink() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && (k.startsWith("ans_") || k.startsWith("bm_") || k.startsWith("q_"))) {
+      data[k] = localStorage.getItem(k);
+    }
+  }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.getElementById("btn-export-json");
+  if (a.dataset.url) URL.revokeObjectURL(a.dataset.url);
+  const url = URL.createObjectURL(blob);
+  a.href = url;
+  a.dataset.url = url;
+}
+
+document.querySelectorAll(".seg button").forEach(btn => { btn.onclick = () => switchMode(btn.dataset.mode); });
+document.getElementById("btn-submit-exam").onclick = submitExam;
+document.getElementById("btn-backup-open").onclick = () => {
+  updateExportLink();
+  document.getElementById("backup-panel").classList.toggle("show");
+};
+document.getElementById("btn-backup-close").onclick = () => document.getElementById("backup-panel").classList.remove("show");
+document.getElementById("input-import-json").onchange = (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(String(reader.result));
+      Object.keys(obj).forEach(k => {
+        if (k.startsWith("ans_") || k.startsWith("bm_") || k.startsWith("q_")) {
+          localStorage.setItem(k, String(obj[k]));
+        }
+      });
+      document.getElementById("backup-panel").classList.remove("show");
+      renderAll();
+    } catch (err) {}
+  };
+  reader.readAsText(file, "utf-8");
+  e.target.value = "";
+};
+document.getElementById("btn-print-open").onclick = () => {
+  updatePrintDownloadLink();
+  document.getElementById("print-panel").classList.toggle("show");
+};
+document.getElementById("btn-print-close").onclick = () => document.getElementById("print-panel").classList.remove("show");
+document.getElementById("btn-print-q").onclick = () => triggerPrint(false);
+document.getElementById("btn-print-all").onclick = () => triggerPrint(true);
+
+document.getElementById("btn-reset").onclick = () => document.getElementById("reset-confirm").classList.add("show");
+document.getElementById("btn-reset-no").onclick = () => document.getElementById("reset-confirm").classList.remove("show");
+document.getElementById("btn-reset-yes").onclick = () => {
+  const list = getActiveList();
+  list.forEach(q => {
+    localStorage.removeItem(ansKey(q));
+    if (q.id.startsWith("2026-12-08-em-")) localStorage.removeItem("q_" + q.no);
+  });
+  document.getElementById("reset-confirm").classList.remove("show");
+  examSubmitted = false;
+  document.getElementById("exam-summary").classList.remove("show");
+  currentIdx = 0;
+  renderAll();
+};
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
+  if (["1", "2", "3", "4"].includes(e.key)) {
+    const btn = document.querySelector(`.opt[data-opt="${e.key}"]`);
+    if (btn) btn.click();
+  } else if (e.key === "ArrowLeft") {
+    const prev = document.getElementById("btn-prev");
+    if (prev && !prev.disabled) prev.click();
+  } else if (e.key === "ArrowRight") {
+    const next = document.getElementById("btn-next");
+    if (next && !next.disabled) next.click();
+  } else if (e.key.toLowerCase() === "b") {
+    const bm = document.getElementById("btn-bm");
+    if (bm) bm.click();
+  }
+});
+
+renderAll();
+</script>
+</body>
+</html>
